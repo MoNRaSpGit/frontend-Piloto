@@ -2232,3 +2232,14 @@ input {
   color: #374151;
   white-space: nowrap;
 }
+
+/* Boleta: raya y total al final (04/12/2026). */
+.piloto-clientes-entry__total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px solid #334155;
+  font-size: 1.1rem;
+  color: #0f172a;
+}

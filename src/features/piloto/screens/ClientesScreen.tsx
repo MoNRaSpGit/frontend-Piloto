@@ -291,9 +291,9 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
                   {movements.map(({ key, entry, payment }) =>
                     entry ? (
                       <li key={key} className="piloto-clientes-entry">
+                        {/* Como una boleta (04/12/2026): fecha arriba, productos y el total al final. */}
                         <div className="piloto-clientes-entry__header">
                           <strong>{formatDate(entry.createdAt)}</strong>
-                          <strong>{formatCurrency(entry.total)}</strong>
                         </div>
                         <ul className="piloto-clientes-entry__items">
                           {entry.items.map((item, index) => (
@@ -308,6 +308,10 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
                             </li>
                           ))}
                         </ul>
+                        <div className="piloto-clientes-entry__total">
+                          <span>Total</span>
+                          <strong>{formatCurrency(entry.total)}</strong>
+                        </div>
                       </li>
                     ) : (
                       <li key={key} className="piloto-clientes-entry piloto-clientes-entry--payment">
