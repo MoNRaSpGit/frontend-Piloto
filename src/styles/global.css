@@ -2243,3 +2243,39 @@ input {
   font-size: 1.1rem;
   color: #0f172a;
 }
+
+/* Credito con buscador (04/12/2026): barra de la lista gruesa y con
+   flechas grandes, para que se vea bien (pedido del usuario). */
+.piloto-fiar-modal__list::-webkit-scrollbar {
+  width: 26px;
+}
+
+.piloto-fiar-modal__list::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 13px;
+}
+
+.piloto-fiar-modal__list::-webkit-scrollbar-thumb {
+  background: #475569;
+  border: 4px solid #e2e8f0;
+  border-radius: 13px;
+  min-height: 60px;
+}
+
+.piloto-fiar-modal__list::-webkit-scrollbar-button:single-button {
+  display: block;
+  height: 30px;
+  background-color: #cbd5e1;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px;
+  border-radius: 8px;
+}
+
+.piloto-fiar-modal__list::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3l6 9H2z' fill='%230f172a'/%3E%3C/svg%3E");
+}
+
+.piloto-fiar-modal__list::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 13L2 4h12z' fill='%230f172a'/%3E%3C/svg%3E");
+}
