@@ -104,20 +104,9 @@ export type PilotoClient = {
   name: string;
   phone: string | null;
   address: string | null;
-  // Cuaderno o libreta: las dos listas en papel del local (04/12/2026).
-  book?: PilotoClientBook;
   createdAt: string;
   deletedAt?: string | null;
 };
-
-export type PilotoClientBook = "cuaderno" | "libreta";
-
-export const CLIENT_BOOK_LABELS: Record<PilotoClientBook, string> = { cuaderno: "Cuaderno", libreta: "Libreta" };
-
-// Los clientes de antes del 04/12/2026 no traen dato: son de la libreta.
-export function clientBookOf(client: { book?: PilotoClientBook }): PilotoClientBook {
-  return client.book ?? "libreta";
-}
 
 export type PilotoAccountEntryItem = {
   productName: string;
