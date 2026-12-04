@@ -29,7 +29,10 @@ function buildMovements(history: PilotoAccountHistory, clientId: number): Moveme
         order: 0,
         createdAt: entry.createdAt,
         amount: entry.total,
-        detail: entry.items.map((item) => (item.quantity > 1 ? `${item.quantity}x ${item.productName}` : item.productName)).join(", "),
+        // Con precio (04/12/2026): "4x Fanta chica $240".
+        detail: entry.items
+          .map((item) => `${item.quantity > 1 ? `${item.quantity}x ` : ""}${item.productName} $${Math.round(item.unitPrice * item.quantity)}`)
+          .join(", "),
         voided: entry.voided,
         closesAccount: false
       })),

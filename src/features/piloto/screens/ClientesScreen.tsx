@@ -325,9 +325,14 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
                         </div>
                         <ul className="piloto-clientes-entry__items">
                           {entry.items.map((item, index) => (
-                            <li key={index}>
-                              {item.quantity > 1 ? `${item.quantity}x ` : ""}
-                              {item.productName}
+                            // Con precio (04/12/2026): "4x Fanta chica ($60 c/u)    $240".
+                            <li key={index} className="piloto-clientes-entry__item">
+                              <span>
+                                {item.quantity > 1 ? `${item.quantity}x ` : ""}
+                                {item.productName}
+                                {item.quantity > 1 ? <small> ({formatCurrency(item.unitPrice)} c/u)</small> : null}
+                              </span>
+                              <span>{formatCurrency(item.unitPrice * item.quantity)}</span>
                             </li>
                           ))}
                         </ul>
