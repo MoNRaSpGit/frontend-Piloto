@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "../../shared/config/api";
 import type {
+  PilotoClientBook,
   CartItem,
   PilotoAccountEntry,
   PilotoAccountHistory,
@@ -189,11 +190,11 @@ export async function listClients(): Promise<PilotoClient[]> {
   return readJson<ClientListResponse>(response);
 }
 
-export async function createClient(name: string, phone?: string, address?: string): Promise<PilotoClient> {
+export async function createClient(name: string, phone?: string, address?: string, book?: PilotoClientBook): Promise<PilotoClient> {
   const response = await fetch(`${API_BASE_URL}/piloto/clients`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, phone, address })
+    body: JSON.stringify({ name, phone, address, book })
   });
   return readJson<PilotoClient>(response);
 }

@@ -4,7 +4,7 @@ import { createClient, deleteClient, listAccountEntries, listAccountPayments, li
 import { accountBalance, createRequestKeeper, formatAccountAmount as formatCurrency, formatAccountDate as formatDate } from "../piloto.account";
 import { AccountPaymentModal } from "../components/AccountPaymentModal";
 import { printSaleTicketByQz } from "../services/piloto.qzPrint";
-import type { CartItem, PilotoAccountEntry, PilotoAccountPayment, PilotoClient } from "../piloto.types";
+import { CLIENT_BOOK_LABELS, clientBookOf, type CartItem, type PilotoAccountEntry, type PilotoAccountPayment, type PilotoClient, type PilotoClientBook } from "../piloto.types";
 
 // "Clientes" / cuenta corriente (06/10/2026, pedido explicito: "hacerlo
 // con tres columnas, como habiamos hecho en el Joker" -- izquierda para
@@ -21,6 +21,9 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
   const [newName, setNewName] = useState("");
   const [newPhone, setNewPhone] = useState("");
   const [newAddress, setNewAddress] = useState("");
+  // Cuaderno o libreta (04/12/2026): se elige al crear; la lista se puede filtrar.
+  const [newBook, setNewBook] = useState<PilotoClientBook | null>(null);
+  const [bookFilter, setBookFilter] = useState<PilotoClientBook | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState("");
 
@@ -59,9 +62,9 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
 
   const visibleClients = useMemo(() => {
     const term = search.trim().toLowerCase();
-    const list = clients ?? [];
+    const list = (clients ?? []).filter((client) => !bookFilter || clientBookOf(client) === bookFilter);
     return term ? list.filter((client) => client.name.toLowerCase().includes(term)) : list;
-  }, [clients, search]);
+  }, [clients, search, bookFilter]);
 
   const selectedClient = clients?.find((client) => client.id === selectedClientId) ?? null;
   const selectedEntries = entries
@@ -81,12 +84,17 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
       setCreateError("Ingresa el nombre del cliente.");
       return;
     }
+    if (!newBook) {
+      setCreateError("Elegí si va en el cuaderno o en la libreta.");
+      return;
+    }
 
     setIsCreating(true);
     setCreateError("");
     try {
-      await createClient(newName.trim(), newPhone.trim() || undefined, newAddress.trim() || undefined);
+      await createClient(newName.trim(), newPhone.trim() || undefined, newAddress.trim() || undefined, newBook);
       setNewName("");
+      setNewBook(null);
       setNewPhone("");
       setNewAddress("");
       toast.success("Cliente creado.");
@@ -196,6 +204,16 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
               <span>Direccion (opcional)</span>
               <input value={newAddress} onChange={(event) => setNewAddress(event.target.value)} placeholder="Ej: Calle y numero" disabled={isCreating} />
             </label>
+            <div className="piloto-modal-field">
+              <span>¿Dónde se anota?</span>
+              <div className="piloto-book-toggle">
+                {(["cuaderno", "libreta"] as const).map((option) => (
+                  <button key={option} type="button" className={newBook === option ? "is-active" : ""} onClick={() => setNewBook(option)} disabled={isCreating}>
+                    {option === "cuaderno" ? "📒" : "📘"} {CLIENT_BOOK_LABELS[option]}
+                  </button>
+                ))}
+              </div>
+            </div>
             {createError ? <p className="piloto-scanner-status piloto-scanner-status--error">{createError}</p> : null}
             <button type="submit" className="piloto-button piloto-button--primary" disabled={isCreating}>
               {isCreating ? "Creando..." : "Crear cliente"}
@@ -212,6 +230,13 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
+          <div className="piloto-book-filter">
+            {([null, "cuaderno", "libreta"] as const).map((option) => (
+              <button key={option ?? "todos"} type="button" className={bookFilter === option ? "is-active" : ""} onClick={() => setBookFilter(option)}>
+                {option ? CLIENT_BOOK_LABELS[option] : "Todos"}
+              </button>
+            ))}
+          </div>
 
           {!clients ? (
             <p className="piloto-scanner-status">Cargando...</p>
@@ -235,7 +260,10 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
                         setIsConfirmingDelete(false);
                       }}
                     >
-                      <span className="piloto-clientes-row__name">{client.name}</span>
+                      <span className="piloto-clientes-row__name">
+                        {client.name}
+                        {!bookFilter ? <span className="piloto-clientes-row__book">{CLIENT_BOOK_LABELS[clientBookOf(client)]}</span> : null}
+                      </span>
                       <span className={saldo > 0 ? "piloto-clientes-row__debt piloto-clientes-row__debt--owes" : "piloto-clientes-row__debt"}>
                         {saldo > 0 ? `Debe ${formatCurrency(saldo)}` : "Al dia"}
                       </span>
