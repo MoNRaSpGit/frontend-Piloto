@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { PilotoDeviceModal } from "./components/PilotoDeviceModal";
+import { PilotoFrutasScreen } from "./screens/PilotoFrutasScreen";
 import { PilotoPorcentajesScreen } from "./screens/PilotoPorcentajesScreen";
 import { PilotoTabletScreen } from "./screens/PilotoTabletScreen";
 
-type TabletTab = "productos" | "porcentajes";
+type TabletTab = "productos" | "frutas" | "porcentajes";
 
 const UNLOCK_CLICKS = 3;
 const UNLOCK_WINDOW_MS = 1500;
@@ -14,6 +15,9 @@ const UNLOCK_WINDOW_MS = 1500;
 export function PilotoTabletApp({ onChangeDevice }: { onChangeDevice: () => void }) {
   const [tab, setTab] = useState<TabletTab>("productos");
   const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
+  const [summary, setSummary] = useState({ count: 0, total: 0 });
+  const addNamedRef = useRef<((price: number, name: string) => Promise<void>) | null>(null);
+  const handleSummary = useCallback((count: number, total: number) => setSummary({ count, total }), []);
   const clicksRef = useRef(0);
   const timeoutRef = useRef<number | null>(null);
 
@@ -50,6 +54,15 @@ export function PilotoTabletApp({ onChangeDevice }: { onChangeDevice: () => void
           <button
             type="button"
             role="tab"
+            aria-selected={tab === "frutas"}
+            className={tab === "frutas" ? "piloto-header-nav-tab is-active" : "piloto-header-nav-tab"}
+            onClick={() => setTab("frutas")}
+          >
+            Frutas y verduras
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === "porcentajes"}
             className={tab === "porcentajes" ? "piloto-header-nav-tab is-active" : "piloto-header-nav-tab"}
             onClick={() => setTab("porcentajes")}
@@ -59,7 +72,21 @@ export function PilotoTabletApp({ onChangeDevice }: { onChangeDevice: () => void
         </nav>
       </header>
 
-      {tab === "productos" ? <PilotoTabletScreen /> : <PilotoPorcentajesScreen />}
+      {/* La lista del fondo queda siempre montada (oculta fuera de Productos) para
+          que Frutas y verduras le sume lineas sin perder nada. */}
+      <div hidden={tab !== "productos"}>
+        <PilotoTabletScreen addNamedRef={addNamedRef} onSummaryChange={handleSummary} isActive={tab === "productos"} />
+      </div>
+      {tab === "frutas" ? (
+        <PilotoFrutasScreen
+          cartCount={summary.count}
+          cartTotal={summary.total}
+          onAdd={(price, name) => void addNamedRef.current?.(price, name)}
+          onGoCharge={() => setTab("productos")}
+          goLabel="Ir a enviar"
+        />
+      ) : null}
+      {tab === "porcentajes" ? <PilotoPorcentajesScreen /> : null}
 
       {isDeviceModalOpen ? (
         <PilotoDeviceModal current="tablet" onChange={onChangeDevice} onClose={() => setIsDeviceModalOpen(false)} />

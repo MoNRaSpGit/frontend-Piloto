@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { toast } from "react-toastify";
 import { createProduct, findProductByBarcode, getFondoState, setFondoCart, updateProduct } from "../piloto.api";
 import type { CartItem } from "../piloto.types";
@@ -23,7 +23,17 @@ function formatCurrency(amount: number) {
   return new Intl.NumberFormat("es-UY", { style: "currency", currency: "UYU", maximumFractionDigits: 0 }).format(amount);
 }
 
-export function PilotoTabletScreen() {
+type PilotoTabletScreenProps = {
+  // Frutas y verduras (08/12/2026): la pestana hermana suma lineas con nombre a
+  // ESTA misma lista (la venta del fondo) a traves de este puente.
+  addNamedRef?: MutableRefObject<((price: number, name: string) => Promise<void>) | null>;
+  // Cantidad y total de la lista, para la barra de la pestana de frutas.
+  onSummaryChange?: (count: number, total: number) => void;
+  // false mientras la pestana esta oculta; al volver, el cursor regresa al escaner.
+  isActive?: boolean;
+};
+
+export function PilotoTabletScreen({ addNamedRef, onSummaryChange, isActive = true }: PilotoTabletScreenProps = {}) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [barcode, setBarcode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -153,6 +163,17 @@ export function PilotoTabletScreen() {
     setFocusSignal((s) => s + 1);
   }
 
+  useEffect(() => {
+    if (isActive) setFocusSignal((s) => s + 1);
+  }, [isActive]);
+
+  async function handleNamedAdd(price: number, name: string) {
+    const line: CartItem = { productId: -(Date.now() % 1_000_000_000), name, price, quantity: 1, imageUrl: null };
+    setLastScannedProductId(line.productId);
+    await save([line, ...itemsRef.current]);
+  }
+  if (addNamedRef) addNamedRef.current = handleNamedAdd;
+
   async function changeQuantity(productId: number, delta: number) {
     const next = itemsRef.current
       .map((item) => (item.productId === productId ? { ...item, quantity: item.quantity + delta } : item))
@@ -208,6 +229,10 @@ export function PilotoTabletScreen() {
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    onSummaryChange?.(count, total);
+  }, [count, total, onSummaryChange]);
 
   return (
     <section className="piloto-tablet">

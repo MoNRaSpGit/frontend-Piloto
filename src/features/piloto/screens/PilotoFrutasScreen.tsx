@@ -15,13 +15,14 @@ type PilotoFrutasScreenProps = {
   cartTotal: number;
   onAdd: (price: number, name: string) => void;
   onGoCharge: () => void;
+  goLabel?: string;
 };
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("es-UY", { style: "currency", currency: "UYU", maximumFractionDigits: 0 }).format(amount);
 }
 
-export function PilotoFrutasScreen({ cartCount, cartTotal, onAdd, onGoCharge }: PilotoFrutasScreenProps) {
+export function PilotoFrutasScreen({ cartCount, cartTotal, onAdd, onGoCharge, goLabel = "Ir a cobrar" }: PilotoFrutasScreenProps) {
   const [pickedName, setPickedName] = useState<string | null>(null);
 
   function handleConfirm(price: number) {
@@ -61,7 +62,7 @@ export function PilotoFrutasScreen({ cartCount, cartTotal, onAdd, onGoCharge }: 
         <div className="piloto-frutas__cart">
           {/* El boton va a la IZQUIERDA: los avisos verdes salen abajo a la derecha y lo taparian. */}
           <button type="button" className="piloto-button piloto-button--primary" onClick={onGoCharge}>
-            Ir a cobrar
+            {goLabel}
           </button>
           <span>
             En el carrito: <strong>{cartCount}</strong> {cartCount === 1 ? "producto" : "productos"} · <strong>{formatCurrency(cartTotal)}</strong>
