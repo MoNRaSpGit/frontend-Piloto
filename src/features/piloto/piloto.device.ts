@@ -62,12 +62,13 @@ export type ClaimResult = { ok: true } | { ok: false; message: string; retryInSe
 // Pide (o renueva) el lugar. Solo un "ocupado" explicito del servidor lo
 // niega: si no hay conexion o el servidor esta lento, se deja trabajar (el
 // local no puede quedarse sin vender por un problema de señal).
-export async function claimDevice(device: PilotoDevice): Promise<ClaimResult> {
+// force = "entrar igual": le saca el lugar al otro equipo (el usuario lo confirma antes).
+export async function claimDevice(device: PilotoDevice, force = false): Promise<ClaimResult> {
   try {
     const response = await fetch(`${API_BASE_URL}/piloto/device/claim`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ device, clientId: getClientId() })
+      body: JSON.stringify({ device, clientId: getClientId(), ...(force ? { force: true } : {}) })
     });
     if (response.status === 409) {
       const body = (await response.json().catch(() => ({}))) as { message?: string; retryInSeconds?: number };

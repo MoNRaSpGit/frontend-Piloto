@@ -27,6 +27,7 @@ export function PilotoEntry() {
     return fromUrl ?? loadSessionDevice();
   });
   const [notice, setNotice] = useState("");
+  const [busyDevice, setBusyDevice] = useState<PilotoDevice | null>(null);
   const [isClaiming, setIsClaiming] = useState(false);
   const deviceRef = useRef(device);
   deviceRef.current = device;
@@ -41,7 +42,7 @@ export function PilotoEntry() {
       const result = await claimDevice(device as PilotoDevice);
       if (cancelled || result.ok) return;
       storeSessionDevice(null);
-      setNotice(result.message);
+      setNotice(`${result.message} (Otro equipo entró a este lugar.)`);
       setDevice(null);
     }
     void beat();
@@ -57,14 +58,16 @@ export function PilotoEntry() {
     };
   }, [device]);
 
-  async function select(next: PilotoDevice) {
+  async function select(next: PilotoDevice, force = false) {
     if (isClaiming) return;
     setIsClaiming(true);
     setNotice("");
-    const result = await claimDevice(next);
+    setBusyDevice(null);
+    const result = await claimDevice(next, force);
     setIsClaiming(false);
     if (!result.ok) {
       setNotice(`${result.message} Si recién lo cerraron, probá de nuevo en un minuto.`);
+      setBusyDevice(next);
       return;
     }
     storeSessionDevice(next);
@@ -75,10 +78,17 @@ export function PilotoEntry() {
     if (deviceRef.current) releaseDevice(deviceRef.current);
     storeSessionDevice(null);
     setNotice("");
+    setBusyDevice(null);
     setDevice(null);
   }
 
   if (device === "mostrador") return <PilotoHomePage onChangeDevice={leave} />;
   if (device === "tablet") return <PilotoTabletApp onChangeDevice={leave} />;
-  return <PilotoDeviceSelector onSelect={(next) => void select(next)} notice={notice} isBusy={isClaiming} />;
+  return <PilotoDeviceSelector
+      onSelect={(next) => void select(next)}
+      notice={notice}
+      isBusy={isClaiming}
+      busyDevice={busyDevice}
+      onForce={(next) => void select(next, true)}
+    />;
 }
