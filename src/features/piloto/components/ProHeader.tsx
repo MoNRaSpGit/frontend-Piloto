@@ -72,15 +72,6 @@ export function ProHeader({ activeTopTab, onSelectTab, onTitleClick }: ProHeader
         >
           Historial créditos
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTopTab === "tablet"}
-          className={activeTopTab === "tablet" ? "piloto-pro-nav-tab is-active" : "piloto-pro-nav-tab"}
-          onClick={() => onSelectTab("tablet")}
-        >
-          Tablet
-        </button>
         {/* Pestana temporal (24/10/2026, pedido explicito): para confirmar
             visualmente las imagenes migradas a Cloudinary. */}
         <button

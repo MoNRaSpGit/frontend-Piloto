@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { PilotoHomePage } from "../features/piloto/PilotoHomePage";
+import { PilotoEntry } from "../features/piloto/PilotoEntry";
 
 function HealthPage() {
   return (
@@ -12,7 +12,7 @@ function HealthPage() {
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<PilotoHomePage />} />
+      <Route path="/" element={<PilotoEntry />} />
       <Route path="/health" element={<HealthPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

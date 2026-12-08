@@ -59,12 +59,13 @@ export function PilotoFrutasScreen({ cartCount, cartTotal, onAdd, onGoCharge }: 
 
       {cartCount > 0 ? (
         <div className="piloto-frutas__cart">
-          <span>
-            En el carrito: <strong>{cartCount}</strong> {cartCount === 1 ? "producto" : "productos"} · <strong>{formatCurrency(cartTotal)}</strong>
-          </span>
+          {/* El boton va a la IZQUIERDA: los avisos verdes salen abajo a la derecha y lo taparian. */}
           <button type="button" className="piloto-button piloto-button--primary" onClick={onGoCharge}>
             Ir a cobrar
           </button>
+          <span>
+            En el carrito: <strong>{cartCount}</strong> {cartCount === 1 ? "producto" : "productos"} · <strong>{formatCurrency(cartTotal)}</strong>
+          </span>
         </div>
       ) : null}
 

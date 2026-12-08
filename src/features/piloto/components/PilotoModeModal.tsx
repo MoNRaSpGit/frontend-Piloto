@@ -4,6 +4,8 @@ import type { PilotoMode } from "../piloto.mode";
 type PilotoModeModalProps = {
   mode: PilotoMode;
   onSelect: (mode: PilotoMode) => void;
+  // Cambiar de equipo (Mostrador <-> Tablet), 08/12/2026.
+  onChangeDevice: () => void;
   onClose: () => void;
 };
 
@@ -11,7 +13,7 @@ type PilotoModeModalProps = {
 // clics sobre el titulo "Piloto" (ver PilotoHomePage.tsx). Elegir un modo
 // lo aplica al toque y cierra el modal solo -- no hace falta "Confirmar"
 // aparte.
-export function PilotoModeModal({ mode, onSelect, onClose }: PilotoModeModalProps) {
+export function PilotoModeModal({ mode, onSelect, onChangeDevice, onClose }: PilotoModeModalProps) {
   useEscapeToCancel(true, onClose);
 
   return (
@@ -42,6 +44,10 @@ export function PilotoModeModal({ mode, onSelect, onClose }: PilotoModeModalProp
             <span>Todo lo del básico, más Caja 1 / Caja 2 e impresora.</span>
           </button>
         </div>
+
+        <button type="button" className="piloto-button piloto-button--ghost" onClick={onChangeDevice}>
+          Cambiar de equipo (Mostrador / Tablet)
+        </button>
       </div>
     </div>
   );

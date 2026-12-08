@@ -23,7 +23,6 @@ import { PilotoDashboardScreen } from "./screens/PilotoDashboardScreen";
 import { PilotoFrutasScreen } from "./screens/PilotoFrutasScreen";
 import { PilotoImagesScreen } from "./screens/PilotoImagesScreen";
 import { PilotoPricesScreen } from "./screens/PilotoPricesScreen";
-import { PilotoTabletScreen } from "./screens/PilotoTabletScreen";
 import { PilotoTicketsScreen } from "./screens/PilotoTicketsScreen";
 import { setAppBusy } from "../../shared/state/appActivity";
 
@@ -76,7 +75,7 @@ const ARROW_CYCLE_LABELS = ["Producto Manual", ...QUICK_MANUAL_BUTTONS.map((butt
 // al cargar la pagina (el guard de Pro/Basico de mas abajo ya se encarga
 // de corregirla si quedo guardada una pestana que ya no es valida).
 const ACTIVE_TAB_STORAGE_KEY = "piloto-active-top-tab";
-const VALID_TOP_TABS: PilotoTopTab[] = ["productos", "precios", "panel", "clientes", "imagenes", "tickets", "tablet", "creditos", "frutas"];
+const VALID_TOP_TABS: PilotoTopTab[] = ["productos", "precios", "panel", "clientes", "imagenes", "tickets", "creditos", "frutas"];
 
 function loadStoredTopTab(): PilotoTopTab | null {
   try {
@@ -87,7 +86,7 @@ function loadStoredTopTab(): PilotoTopTab | null {
   }
 }
 
-export function PilotoHomePage() {
+export function PilotoHomePage({ onChangeDevice }: { onChangeDevice: () => void }) {
   const [barcodeInput, setBarcodeInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -110,12 +109,8 @@ export function PilotoHomePage() {
   // solo existe en Pro. En Basico no hay nav para elegirla, pero por las
   // dudas (si se cambia de modo estando parado en Precios) se fuerza a
   // volver a "productos" -- ver el efecto mas abajo.
-  // ?tablet en la url (30/10/2026): la tablet del fondo abre directo en su
-  // pestaña, sin tener que tocar nada.
-  const [isTabletOnly] = useState(() => new URLSearchParams(window.location.search).has("tablet"));
-  const [activeTopTab, setActiveTopTab] = useState<PilotoTopTab>(
-    () => (isTabletOnly ? "tablet" : loadStoredTopTab()) ?? "productos"
-  );
+  // La tablet del fondo ahora es otro equipo (PilotoTabletApp): aca solo queda el mostrador.
+  const [activeTopTab, setActiveTopTab] = useState<PilotoTopTab>(() => loadStoredTopTab() ?? "productos");
 
   useEffect(() => {
     try {
@@ -494,16 +489,6 @@ export function PilotoHomePage() {
     }
   }
 
-  // La tablet del fondo abierta con ?tablet (30/10/2026, pedido explicito
-  // "dejalo bien limpito"): sin cabecera ni pestañas, solo su pantalla.
-  if (isTabletOnly) {
-    return (
-      <main className="piloto-shell">
-        <PilotoTabletScreen />
-      </main>
-    );
-  }
-
   return (
     <main className={activeTopTab === "clientes" ? "piloto-shell piloto-shell--wide" : "piloto-shell"}>
       {isPro ? (
@@ -554,15 +539,6 @@ export function PilotoHomePage() {
             >
               Clientes
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTopTab === "tablet"}
-              className={activeTopTab === "tablet" ? "piloto-header-nav-tab is-active" : "piloto-header-nav-tab"}
-              onClick={() => setActiveTopTab("tablet")}
-            >
-              Tablet
-            </button>
           </nav>
         </header>
       )}
@@ -570,9 +546,7 @@ export function PilotoHomePage() {
 
       {/* Pedido explicito: "por defecto, dejar seleccionada Caja 1" (no
           necesariamente la que este activa en ese momento). */}
-      {activeTopTab === "tablet" ? (
-        <PilotoTabletScreen />
-      ) : activeTopTab === "frutas" ? (
+      {activeTopTab === "frutas" ? (
         <PilotoFrutasScreen
           cartCount={cartItems.reduce((sum, item) => sum + item.quantity, 0)}
           cartTotal={total}
@@ -689,7 +663,7 @@ export function PilotoHomePage() {
       )}
 
       {isModeModalOpen ? (
-        <PilotoModeModal mode={mode} onSelect={handleSelectMode} onClose={() => setIsModeModalOpen(false)} />
+        <PilotoModeModal mode={mode} onSelect={handleSelectMode} onChangeDevice={onChangeDevice} onClose={() => setIsModeModalOpen(false)} />
       ) : null}
     </main>
   );
