@@ -20,6 +20,7 @@ import type { PilotoClient } from "./piloto.types";
 import { printSaleTicketByQz } from "./services/piloto.qzPrint";
 import { ClientesScreen } from "./screens/ClientesScreen";
 import { PilotoDashboardScreen } from "./screens/PilotoDashboardScreen";
+import { PilotoFrutasScreen } from "./screens/PilotoFrutasScreen";
 import { PilotoImagesScreen } from "./screens/PilotoImagesScreen";
 import { PilotoPricesScreen } from "./screens/PilotoPricesScreen";
 import { PilotoTabletScreen } from "./screens/PilotoTabletScreen";
@@ -27,7 +28,7 @@ import { PilotoTicketsScreen } from "./screens/PilotoTicketsScreen";
 import { setAppBusy } from "../../shared/state/appActivity";
 
 // "tablet" (30/10/2026): la tablet del fondo, ver PilotoTabletScreen.tsx.
-type PilotoTopTab = "productos" | "precios" | "panel" | "clientes" | "imagenes" | "tickets" | "tablet" | "creditos";
+type PilotoTopTab = "productos" | "precios" | "panel" | "clientes" | "imagenes" | "tickets" | "tablet" | "creditos" | "frutas";
 
 const NOT_FOUND_MESSAGE = "Producto no encontrado.";
 // Ya no se elige medio de pago en la UI (pedido explicito, 16/09/2026:
@@ -75,7 +76,7 @@ const ARROW_CYCLE_LABELS = ["Producto Manual", ...QUICK_MANUAL_BUTTONS.map((butt
 // al cargar la pagina (el guard de Pro/Basico de mas abajo ya se encarga
 // de corregirla si quedo guardada una pestana que ya no es valida).
 const ACTIVE_TAB_STORAGE_KEY = "piloto-active-top-tab";
-const VALID_TOP_TABS: PilotoTopTab[] = ["productos", "precios", "panel", "clientes", "imagenes", "tickets", "tablet", "creditos"];
+const VALID_TOP_TABS: PilotoTopTab[] = ["productos", "precios", "panel", "clientes", "imagenes", "tickets", "tablet", "creditos", "frutas"];
 
 function loadStoredTopTab(): PilotoTopTab | null {
   try {
@@ -533,6 +534,17 @@ export function PilotoHomePage() {
             >
               Productos
             </button>
+            {/* Frutas y verduras (08/12/2026, pedido explicito): botones con nombre
+                que cargan al mismo carrito. */}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTopTab === "frutas"}
+              className={activeTopTab === "frutas" ? "piloto-header-nav-tab is-active" : "piloto-header-nav-tab"}
+              onClick={() => setActiveTopTab("frutas")}
+            >
+              Frutas y verduras
+            </button>
             <button
               type="button"
               role="tab"
@@ -560,6 +572,13 @@ export function PilotoHomePage() {
           necesariamente la que este activa en ese momento). */}
       {activeTopTab === "tablet" ? (
         <PilotoTabletScreen />
+      ) : activeTopTab === "frutas" ? (
+        <PilotoFrutasScreen
+          cartCount={cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+          cartTotal={total}
+          onAdd={addManualItem}
+          onGoCharge={() => setActiveTopTab("productos")}
+        />
       ) : activeTopTab === "clientes" ? (
         <ClientesScreen onClose={() => setActiveTopTab("productos")} />
       ) : activeTopTab === "precios" && isPro ? (

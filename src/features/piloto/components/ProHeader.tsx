@@ -1,4 +1,4 @@
-type ProTopTab = "productos" | "precios" | "panel" | "clientes" | "imagenes" | "tickets" | "tablet" | "creditos";
+type ProTopTab = "productos" | "precios" | "panel" | "clientes" | "imagenes" | "tickets" | "tablet" | "creditos" | "frutas";
 
 type ProHeaderProps = {
   activeTopTab: ProTopTab;

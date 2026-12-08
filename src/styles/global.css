@@ -2279,3 +2279,77 @@ input {
 .piloto-fiar-modal__list::-webkit-scrollbar-button:single-button:vertical:increment {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 13L2 4h12z' fill='%230f172a'/%3E%3C/svg%3E");
 }
+
+/* Frutas y verduras (08/12/2026): fruta a la izquierda, verdura a la derecha,
+   botones grandes. */
+.piloto-frutas {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.piloto-frutas__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.piloto-frutas__title {
+  margin: 0 0 10px;
+  font-size: 1.3rem;
+  color: #334155;
+}
+
+.piloto-frutas__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.piloto-frutas__btn {
+  min-height: 84px;
+  padding: 14px 18px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+}
+
+.piloto-frutas__btn--fruta {
+  background: #fff1e0;
+  border-color: #f3b66b;
+  color: #8a4b08;
+}
+
+.piloto-frutas__btn--verdura {
+  background: #e4f5e8;
+  border-color: #8fd3a0;
+  color: #1c5a2e;
+}
+
+.piloto-frutas__btn:hover {
+  filter: brightness(0.96);
+}
+
+.piloto-frutas__btn:active {
+  transform: scale(0.98);
+}
+
+.piloto-frutas__cart {
+  position: sticky;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border: 2px solid #334155;
+  border-radius: 16px;
+  background: #ffffff;
+  font-size: 1.15rem;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+}
