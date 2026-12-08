@@ -506,7 +506,7 @@ export function PilotoHomePage({ onChangeDevice }: { onChangeDevice: () => void 
         // pestanas nomas y siempre visibles (no dependen de isPro).
         <header className="piloto-header piloto-header--with-nav">
           <button type="button" className="piloto-kicker piloto-kicker--button" onClick={handleTitleClick}>
-            Piloto
+            Mostrador
           </button>
 
           <nav className="piloto-header-nav" role="tablist" aria-label="Secciones">

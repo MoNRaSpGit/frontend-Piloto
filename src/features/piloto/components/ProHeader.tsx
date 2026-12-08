@@ -22,8 +22,9 @@ type ProHeaderProps = {
 export function ProHeader({ activeTopTab, onSelectTab, onTitleClick }: ProHeaderProps) {
   return (
     <header className="piloto-pro-header">
+      {/* 09/12/2026, pedido explicito: el titulo dice el equipo (aca siempre Mostrador). */}
       <button type="button" className="piloto-pro-brand" onClick={onTitleClick}>
-        Piloto
+        Mostrador
       </button>
 
       <nav className="piloto-pro-nav" role="tablist" aria-label="Secciones">

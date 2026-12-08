@@ -60,7 +60,7 @@ export function PilotoDeviceSelector({ onSelect, notice = "", isBusy = false, bu
           <span>Escanear productos del fondo y calcular porcentajes</span>
         </button>
       </div>
-      <p className="piloto-device__hint">{isBusy ? "Entrando…" : "Solo puede haber un Mostrador y una Tablet abiertos a la vez. Para cambiar, tocá 3 veces \"Piloto\" arriba."}</p>
+      <p className="piloto-device__hint">{isBusy ? "Entrando…" : "Solo puede haber un Mostrador y una Tablet abiertos a la vez. Para cambiar, tocá 3 veces el nombre de arriba a la izquierda."}</p>
     </main>
   );
 }

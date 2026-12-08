@@ -21,7 +21,7 @@ export function PilotoTabletApp({ onChangeDevice }: { onChangeDevice: () => void
   const clicksRef = useRef(0);
   const timeoutRef = useRef<number | null>(null);
 
-  // 3 toques sobre "Piloto": cambiar de equipo (oculto, para no tocarlo sin querer).
+  // 3 toques sobre el titulo ("Tablet"): cambiar de equipo (oculto, para no tocarlo sin querer).
   function handleTitleClick() {
     if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
     clicksRef.current += 1;
@@ -39,7 +39,7 @@ export function PilotoTabletApp({ onChangeDevice }: { onChangeDevice: () => void
     <main className="piloto-shell">
       <header className="piloto-header piloto-header--with-nav">
         <button type="button" className="piloto-kicker piloto-kicker--button" onClick={handleTitleClick}>
-          Piloto
+          Tablet
         </button>
         <nav className="piloto-header-nav" role="tablist" aria-label="Secciones">
           <button
