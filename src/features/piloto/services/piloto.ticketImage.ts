@@ -244,30 +244,35 @@ export async function renderSaleTicketPng(ticket: SaleTicket): Promise<string> {
   text(isAccount ? "DETALLE DE LA CUENTA" : "DETALLE DE LA COMPRA", center, 22, 900, "center");
   y += 6;
   const items = Array.isArray(ticket.items) ? ticket.items : [];
-  for (const item of items) {
+  // Tres columnas (12/12): cantidad + producto | precio unitario | total del renglon.
+  const rowsInfo = items.map((item) => {
     const qty = Number(item.quantity || 1);
     const subtotal = qty * Number(item.price || 0);
+    return {
+      item,
+      qty,
+      subtotal,
+      price: (subtotal < 0 ? "- " : "") + money(Math.abs(subtotal)),
+      unitText: qty > 1 && item.price > 0 ? money(item.price) : ""
+    };
+  });
+  ctx.font = `700 21px ${FONT}`;
+  const totalColWidth = Math.max(0, ...rowsInfo.map((info) => ctx.measureText(info.price).width));
+  ctx.font = `600 20px ${FONT}`;
+  const unitColWidth = Math.max(0, ...rowsInfo.map((info) => (info.unitText ? ctx.measureText(info.unitText).width : 0)));
+  const unitRight = right - 4 - totalColWidth - 22;
+  const nameRight = (unitColWidth > 0 ? unitRight - unitColWidth - 14 : right - 4 - totalColWidth - 16);
+  for (const info of rowsInfo) {
     ctx.font = `600 21px ${FONT}`;
-    const price = (subtotal < 0 ? "- " : "") + money(Math.abs(subtotal));
-    // Precio unitario (12/12): chico, a la derecha, debajo del total ("$ 65 c/u").
-    const unitText = qty > 1 && item.price > 0 ? money(item.price) + " c/u" : "";
-    const priceWidth = ctx.measureText(price).width;
-    ctx.font = `600 18px ${FONT}`;
-    const reserve = Math.max(priceWidth, unitText ? ctx.measureText(unitText).width : 0);
-    ctx.font = `600 21px ${FONT}`;
-    const rows = wrapText(ctx, item.name, right - left - 62 - reserve - 16);
+    const rows = wrapText(ctx, info.item.name, nameRight - (left + 50));
     rows.forEach((row, index) => {
       y += 30;
       // Los pagos (importe negativo) no llevan cantidad.
-      if (index === 0 && subtotal >= 0) text(qty + "×", left + 4, 22, 800);
+      if (index === 0 && info.subtotal >= 0) text(info.qty + "×", left + 4, 22, 800);
       text(row, left + 50, 21, 600);
-      if (index === 0) text(price, right - 4, 21, 700, "right");
-      if (index === 1 && unitText) text(unitText, right - 4, 18, 600, "right");
+      if (index === 0 && info.unitText) text(info.unitText, unitRight, 20, 600, "right");
+      if (index === 0) text(info.price, right - 4, 21, 700, "right");
     });
-    if (unitText && rows.length === 1) {
-      y += 24;
-      text(unitText, right - 4, 18, 600, "right");
-    }
   }
   if (items.length === 0) {
     y += 30;
