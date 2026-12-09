@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useEscapeToCancel } from "../hooks/useEscapeToCancel";
-import { getSelectedPrinterName, listAvailablePrinters, selectPrinterName } from "../services/piloto.qzPrint";
+import { getSelectedPrinterName, listAvailablePrinters, printSampleTicketByQz, selectPrinterName } from "../services/piloto.qzPrint";
 
 type PrinterPickerModalProps = {
   onClose: () => void;
@@ -15,6 +16,22 @@ export function PrinterPickerModal({ onClose, onSelected }: PrinterPickerModalPr
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const selectedName = getSelectedPrinterName();
+  const [isPrintingSample, setIsPrintingSample] = useState(false);
+
+  // 10/12/2026: ticket de ejemplo para ver el diseño en la impresora (no vende
+  // nada ni abre el cajon).
+  async function handlePrintSample() {
+    if (isPrintingSample) return;
+    setIsPrintingSample(true);
+    try {
+      await printSampleTicketByQz();
+      toast.success("Ticket de prueba enviado.");
+    } catch (error) {
+      toast.error(error instanceof Error ? `No se pudo imprimir: ${error.message}` : "No se pudo imprimir el ticket de prueba.");
+    } finally {
+      setIsPrintingSample(false);
+    }
+  }
 
   useEscapeToCancel(true, onClose);
 
@@ -74,6 +91,10 @@ export function PrinterPickerModal({ onClose, onSelected }: PrinterPickerModalPr
             </button>
           ))}
         </div>
+
+        <button type="button" className="piloto-button piloto-button--primary" onClick={() => void handlePrintSample()} disabled={isPrintingSample}>
+          {isPrintingSample ? "Imprimiendo..." : "Imprimir ticket de prueba"}
+        </button>
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ declare module "qz-tray" {
     configs: {
       create: (printer: string, options?: Record<string, unknown>) => unknown;
     };
-    print: (config: unknown, data: string[]) => Promise<void>;
+    print: (config: unknown, data: Array<string | object>) => Promise<void>;
     security: {
       setCertificatePromise: (
         promiseHandler: (resolve: (certificate: string) => void, reject: (error: unknown) => void) => void

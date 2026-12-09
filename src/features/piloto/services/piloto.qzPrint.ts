@@ -1,6 +1,7 @@
 import qz from "qz-tray";
 import { API_BASE_URL } from "../../../shared/config/api";
-import { buildRawBarcodeTicketLines, buildRawTicketLines, type BarcodeTicket, type SaleTicket } from "./piloto.ticketFormat";
+import { buildRawBarcodeTicketLines, buildRawTicketLines, DRAWER_KICK_COMMAND, type BarcodeTicket, type SaleTicket } from "./piloto.ticketFormat";
+import { renderSaleTicketPng } from "./piloto.ticketImage";
 
 export type { SaleTicket };
 
@@ -89,8 +90,41 @@ async function ensureQzConnected() {
   }
 }
 
-export async function printSaleTicketByQz(ticket: SaleTicket) {
-  return printRawByQz(buildRawTicketLines(ticket, { drawerKick: true }));
+// 10/12/2026: el ticket sale con diseño, como imagen (ver piloto.ticketImage.ts).
+// Si no se puede dibujar o la termica no acepta la imagen, sale el ticket de
+// texto de siempre. "drawerKick: false" = sin abrir el cajon (ticket de prueba).
+export async function printSaleTicketByQz(ticket: SaleTicket, options: { drawerKick?: boolean } = {}) {
+  const drawerKick = options.drawerKick ?? true;
+  try {
+    const png = await renderSaleTicketPng(ticket);
+    return await printRawByQz([
+      { type: "raw", format: "image", flavor: "base64", data: png, options: { language: "ESCPOS", dotDensity: "double" } },
+      "\n\n\n\n",
+      "\x1D\x56\x41\x00",
+      ...(drawerKick ? [DRAWER_KICK_COMMAND] : [])
+    ]);
+  } catch (error) {
+    console.warn("[piloto-print] ticket con imagen fallo, sale el de texto.", error);
+  }
+  return printRawByQz(buildRawTicketLines(ticket, { drawerKick }));
+}
+
+// Ticket de ejemplo para ver el diseño en la impresora, sin vender nada ni abrir el cajon.
+export async function printSampleTicketByQz() {
+  return printSaleTicketByQz(
+    {
+      externalId: "prueba",
+      chargedAtIso: new Date().toISOString(),
+      paymentMethod: "efectivo",
+      items: [
+        { productId: 0, name: "Pan flauta", price: 65, quantity: 2, imageUrl: null },
+        { productId: 0, name: "Leche entera 1 L", price: 58.5, quantity: 1, imageUrl: null },
+        { productId: 0, name: "Galletitas de agua con semillas y sal marina", price: 92, quantity: 3, imageUrl: null }
+      ],
+      total: 65 * 2 + 58.5 + 92 * 3
+    },
+    { drawerKick: false }
+  );
 }
 
 // Tickets con codigo de barras (pestana "Tickets"): misma impresora y
@@ -99,7 +133,7 @@ export async function printBarcodeTicketsByQz(ticket: BarcodeTicket, copies: num
   return printRawByQz(buildRawBarcodeTicketLines(ticket, copies));
 }
 
-async function printRawByQz(data: string[]) {
+async function printRawByQz(data: Array<string | object>) {
   await ensureQzConnected();
 
   const attemptPrinter = async (printerName: string) => {
