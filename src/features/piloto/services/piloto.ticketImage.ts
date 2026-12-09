@@ -14,7 +14,7 @@ export const TICKET_BRAND = {
   name: "TU COMERCIO",
   tagline: "Gracias por elegirnos",
   // Contacto del comercio (vacio = no sale esa fila).
-  phone: "",
+  phone: "099 831 303",
   instagram: "",
   thanks: "¡GRACIAS POR SU COMPRA!",
   sub: "Vuelva pronto.",
@@ -183,10 +183,6 @@ export async function renderSaleTicketPng(ticket: SaleTicket): Promise<string> {
   text(TICKET_BRAND.name, center, 46, 900, "center");
   y += 32;
   text(TICKET_BRAND.tagline, center, 22, 600, "center", true);
-  if (TICKET_BRAND.phone) {
-    y += 36;
-    text(TICKET_BRAND.phone, center, 28, 800, "center");
-  }
 
   // Franja negra
   y += 22;
@@ -253,18 +249,24 @@ export async function renderSaleTicketPng(ticket: SaleTicket): Promise<string> {
     const subtotal = qty * Number(item.price || 0);
     ctx.font = `600 21px ${FONT}`;
     const price = (subtotal < 0 ? "- " : "") + money(Math.abs(subtotal));
-    const rows = wrapText(ctx, item.name, right - left - 62 - ctx.measureText(price).width - 16);
+    // Precio unitario (12/12): chico, a la derecha, debajo del total ("$ 65 c/u").
+    const unitText = qty > 1 && item.price > 0 ? money(item.price) + " c/u" : "";
+    const priceWidth = ctx.measureText(price).width;
+    ctx.font = `600 18px ${FONT}`;
+    const reserve = Math.max(priceWidth, unitText ? ctx.measureText(unitText).width : 0);
+    ctx.font = `600 21px ${FONT}`;
+    const rows = wrapText(ctx, item.name, right - left - 62 - reserve - 16);
     rows.forEach((row, index) => {
       y += 30;
       // Los pagos (importe negativo) no llevan cantidad.
-      if (index === 0 && subtotal >= 0) text(String(qty), left + 6, 21, 600);
-      text(row, left + 44, 21, 600);
+      if (index === 0 && subtotal >= 0) text(qty + "×", left + 4, 22, 800);
+      text(row, left + 50, 21, 600);
       if (index === 0) text(price, right - 4, 21, 700, "right");
+      if (index === 1 && unitText) text(unitText, right - 4, 18, 600, "right");
     });
-    // "2 x $ 50" debajo cuando se llevo mas de uno (se entiende el precio unitario).
-    if (qty > 1 && item.price > 0) {
+    if (unitText && rows.length === 1) {
       y += 24;
-      text(`${qty} x ${money(item.price)}`, left + 44, 18, 400, "left", true);
+      text(unitText, right - 4, 18, 600, "right");
     }
   }
   if (items.length === 0) {
