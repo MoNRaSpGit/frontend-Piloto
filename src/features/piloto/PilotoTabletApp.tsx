@@ -84,6 +84,7 @@ export function PilotoTabletApp({ onChangeDevice }: { onChangeDevice: () => void
           onAdd={(price, name) => void addNamedRef.current?.(price, name)}
           onGoCharge={() => setTab("productos")}
           goLabel="Ir a enviar"
+          withPriceList
         />
       ) : null}
       {tab === "porcentajes" ? <PilotoPorcentajesScreen /> : null}

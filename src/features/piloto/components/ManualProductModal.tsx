@@ -15,12 +15,16 @@ type ManualProductModalProps = {
   // de discado de telefono, con +/*/#, que es lo que se habia quejado de
   // que parecia "una calculadora cientifica".
   numericKeyboard?: boolean;
+  // Frutas y verduras con lista de precios (10/12/2026): arranca con el
+  // precio guardado y, al editar la lista, el boton dice "Guardar".
+  initialPrice?: number;
+  confirmLabel?: string;
   onClose: () => void;
   onConfirm: (price: number) => void;
 };
 
-export function ManualProductModal({ title = "Producto Manual", numericKeyboard = false, onClose, onConfirm }: ManualProductModalProps) {
-  const [priceInput, setPriceInput] = useState("");
+export function ManualProductModal({ title = "Producto Manual", numericKeyboard = false, initialPrice, confirmLabel = "Agregar", onClose, onConfirm }: ManualProductModalProps) {
+  const [priceInput, setPriceInput] = useState(initialPrice ? String(initialPrice) : "");
   const [error, setError] = useState("");
   const priceInputRef = useRef<HTMLInputElement>(null);
 
@@ -77,10 +81,10 @@ export function ManualProductModal({ title = "Producto Manual", numericKeyboard 
               Cancelar
             </button>
             <button type="submit" className="piloto-button piloto-button--primary">
-              Agregar
+              {confirmLabel}
             </button>
           </div>
-          <p className="piloto-enter-hint">Tecla Enter = Agregar</p>
+          <p className="piloto-enter-hint">Tecla Enter = {confirmLabel}</p>
         </form>
       </div>
     </div>

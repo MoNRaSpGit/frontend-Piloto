@@ -297,3 +297,22 @@ export async function takeFondoOrder(orderId?: number): Promise<{ items: CartIte
   });
   return readJson<{ items: CartItem[] }>(response);
 }
+
+// Lista de precios de Frutas y verduras (10/12/2026): un precio por nombre.
+export type PilotoFruitPrice = { name: string; price: number };
+
+export async function listFruitPrices(): Promise<PilotoFruitPrice[]> {
+  const response = await fetch(`${API_BASE_URL}/piloto/fruit-prices`, { cache: "no-store" });
+  const data = await readJson<{ items: PilotoFruitPrice[] }>(response);
+  return data.items;
+}
+
+export async function setFruitPrice(name: string, price: number): Promise<PilotoFruitPrice> {
+  const response = await fetch(`${API_BASE_URL}/piloto/fruit-prices`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, price })
+  });
+  const data = await readJson<{ item: PilotoFruitPrice }>(response);
+  return data.item;
+}
