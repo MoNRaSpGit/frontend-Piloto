@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { PilotoDeviceModal } from "./components/PilotoDeviceModal";
-import { PilotoFrutasScreen } from "./screens/PilotoFrutasScreen";
+import { PilotoListaPreciosScreen } from "./screens/PilotoListaPreciosScreen";
 import { PilotoPorcentajesScreen } from "./screens/PilotoPorcentajesScreen";
 import { PilotoTabletScreen } from "./screens/PilotoTabletScreen";
 
@@ -15,9 +15,10 @@ const UNLOCK_WINDOW_MS = 1500;
 export function PilotoTabletApp({ onChangeDevice }: { onChangeDevice: () => void }) {
   const [tab, setTab] = useState<TabletTab>("productos");
   const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
-  const [summary, setSummary] = useState({ count: 0, total: 0 });
   const addNamedRef = useRef<((price: number, name: string) => Promise<void>) | null>(null);
-  const handleSummary = useCallback((count: number, total: number) => setSummary({ count, total }), []);
+  // Frutas y verduras ya no suma al pedido (10/12/2026: es solo lista de
+  // precios), asi que el resumen del carrito no se usa en la tablet.
+  const handleSummary = useCallback(() => undefined, []);
   const clicksRef = useRef(0);
   const timeoutRef = useRef<number | null>(null);
 
@@ -77,16 +78,7 @@ export function PilotoTabletApp({ onChangeDevice }: { onChangeDevice: () => void
       <div hidden={tab !== "productos"}>
         <PilotoTabletScreen addNamedRef={addNamedRef} onSummaryChange={handleSummary} isActive={tab === "productos"} />
       </div>
-      {tab === "frutas" ? (
-        <PilotoFrutasScreen
-          cartCount={summary.count}
-          cartTotal={summary.total}
-          onAdd={(price, name) => void addNamedRef.current?.(price, name)}
-          onGoCharge={() => setTab("productos")}
-          goLabel="Ir a enviar"
-          withPriceList
-        />
-      ) : null}
+      {tab === "frutas" ? <PilotoListaPreciosScreen /> : null}
       {tab === "porcentajes" ? <PilotoPorcentajesScreen /> : null}
 
       {isDeviceModalOpen ? (

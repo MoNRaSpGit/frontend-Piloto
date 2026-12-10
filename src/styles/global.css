@@ -2557,3 +2557,40 @@ input {
 .piloto-frutas__edit:active {
   transform: scale(0.97);
 }
+
+/* Lista de precios de la tablet (10/12/2026): solo mirar, sin sumar. */
+.piloto-frutas__btn--static {
+  cursor: default;
+}
+
+.piloto-frutas__btn--static:active {
+  transform: none;
+}
+
+.piloto-frutas__btn--otro {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+  color: #312e81;
+}
+
+.piloto-frutas__category {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.piloto-frutas__search {
+  display: grid;
+  gap: 12px;
+}
+
+.piloto-frutas__search .piloto-frutas__title {
+  margin: 0;
+}
+
+.piloto-frutas__empty {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #64748b;
+}
