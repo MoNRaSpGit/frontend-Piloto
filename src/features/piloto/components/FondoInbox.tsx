@@ -67,7 +67,7 @@ export function FondoInbox({ targetLabel, onTake, onOpenChange }: FondoInboxProp
         const seen = seenOrdersRef.current;
         if (seen) {
           for (const order of next.orders) {
-            if (!seen.has(order.id)) toast.info(`Llegó el Pedido ${order.number} del fondo 🛒`);
+            if (!seen.has(order.id)) toast.info(`Llegó el Pedido ${order.number}${order.name ? ` (${order.name})` : ""} del fondo 🛒`);
           }
         }
         seenOrdersRef.current = new Set(next.orders.map((o) => o.id));
@@ -101,7 +101,7 @@ export function FondoInbox({ targetLabel, onTake, onOpenChange }: FondoInboxProp
 
   const openOrder = typeof openId === "number" ? orders.find((o) => o.id === openId) ?? null : null;
   const openItems = openId === DRAFT ? draftItems : openOrder?.items ?? [];
-  const openTitle = openId === DRAFT ? "Fondo (sin enviar)" : openOrder ? `Pedido ${openOrder.number}` : "Pedido";
+  const openTitle = openId === DRAFT ? "Fondo (sin enviar)" : openOrder ? `Pedido ${openOrder.number}${openOrder.name ? ` · ${openOrder.name}` : ""}` : "Pedido";
 
   // Pedido ya enviado: se toma de una sola vez (son inmutables desde que la
   // tablet aprieta Enviar).
@@ -178,7 +178,7 @@ export function FondoInbox({ targetLabel, onTake, onOpenChange }: FondoInboxProp
         const { count, total } = summary(order.items);
         return (
           <button key={order.id} type="button" className="piloto-fondo-pill is-sent" onClick={() => setOpen(order.id)}>
-            🛒 Pedido {order.number} · {count} producto{count === 1 ? "" : "s"} · {formatCurrency(total)}
+            🛒 Pedido {order.number}{order.name ? ` · ${order.name}` : ""} · {count} producto{count === 1 ? "" : "s"} · {formatCurrency(total)}
           </button>
         );
       })}

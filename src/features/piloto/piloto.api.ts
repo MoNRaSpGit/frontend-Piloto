@@ -267,7 +267,8 @@ export async function createTicket(barcode: string, name: string, price: number)
 // "toma" a su caja (eso la vacia, en una sola operacion del servidor).
 // Cada "Enviar" de la tablet es un pedido aparte (Pedido 1, 2, 3... en orden
 // de llegada). draftItems: lo que la tablet esta pasando ahora, sin enviar.
-export type PilotoFondoOrder = { id: number; number: number; items: CartItem[]; sentAt: string | null };
+// name: nombre opcional que se puso al enviar desde la tablet (10/12/2026).
+export type PilotoFondoOrder = { id: number; number: number; name?: string | null; items: CartItem[]; sentAt: string | null };
 export type PilotoFondoState = {
   orders: PilotoFondoOrder[];
   draftItems: CartItem[];
@@ -279,11 +280,11 @@ export async function getFondoState(): Promise<PilotoFondoState> {
 }
 
 // sent = true: "Enviar al mostrador" (arma un pedido nuevo y vacia la tablet).
-export async function setFondoCart(items: CartItem[], sent = false): Promise<PilotoFondoState> {
+export async function setFondoCart(items: CartItem[], sent = false, customerName?: string): Promise<PilotoFondoState> {
   const response = await fetch(`${API_BASE_URL}/piloto/fondo`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items, sent })
+    body: JSON.stringify(sent && customerName ? { items, sent, customerName } : { items, sent })
   });
   return readJson<PilotoFondoState>(response);
 }

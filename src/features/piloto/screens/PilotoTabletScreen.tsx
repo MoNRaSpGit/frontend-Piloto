@@ -38,6 +38,8 @@ export function PilotoTabletScreen({ addNamedRef, onSummaryChange, isActive = tr
   const [barcode, setBarcode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [isSendOpen, setIsSendOpen] = useState(false);
+  const [sendName, setSendName] = useState("");
   const [error, setError] = useState("");
   const [focusSignal, setFocusSignal] = useState(0);
   const [isManualOpen, setIsManualOpen] = useState(false);
@@ -57,11 +59,11 @@ export function PilotoTabletScreen({ addNamedRef, onSummaryChange, isActive = tr
 
   // Los guardados van de a uno y en orden: con mala señal, uno viejo no puede
   // llegar despues que uno nuevo (ni despues de "Enviar").
-  async function write(next: CartItem[], sent: boolean) {
+  async function write(next: CartItem[], sent: boolean, customerName?: string) {
     writeCountRef.current += 1;
     pendingWritesRef.current += 1;
     isSavedRef.current = false;
-    const request = writeQueueRef.current.then(() => setFondoCart(next, sent));
+    const request = writeQueueRef.current.then(() => setFondoCart(next, sent, customerName));
     writeQueueRef.current = request.catch(() => undefined);
     try {
       await request;
@@ -210,12 +212,28 @@ export function PilotoTabletScreen({ addNamedRef, onSummaryChange, isActive = tr
 
   // Enviar: lo pasado queda esperando en el mostrador y la tablet arranca
   // vacia para el proximo cliente. Si falla, no se borra nada.
+  //
+  // 10/12/2026 (pedido explicito): antes de enviar sale un resumen (cuantos
+  // productos y cuanto) con un nombre OPCIONAL. Si no se pone, "Enviar"
+  // manda igual, sin nombre.
+  function handleOpenSend() {
+    if (!itemsRef.current.length || isSending) return;
+    setSendName("");
+    setIsSendOpen(true);
+  }
+
+  function handleCloseSend() {
+    setIsSendOpen(false);
+    setFocusSignal((s) => s + 1);
+  }
+
   async function handleSend() {
     const toSend = itemsRef.current;
     if (!toSend.length || isSending) return;
     setIsSending(true);
+    setIsSendOpen(false);
     try {
-      await write(toSend, true);
+      await write(toSend, true, sendName.trim().slice(0, 60) || undefined);
       setItems([]);
       itemsRef.current = [];
       setLastScannedProductId(null);
@@ -284,9 +302,53 @@ export function PilotoTabletScreen({ addNamedRef, onSummaryChange, isActive = tr
             </span>
             <strong>{formatCurrency(total)}</strong>
           </div>
-          <button type="button" className="piloto-tablet__send" disabled={isSending} onClick={() => void handleSend()}>
+          <button type="button" className="piloto-tablet__send" disabled={isSending} onClick={handleOpenSend}>
             {isSending ? "Enviando…" : "Enviar al mostrador"}
           </button>
+        </div>
+      ) : null}
+
+      {isSendOpen ? (
+        <div className="piloto-modal-overlay" role="dialog" aria-modal="true" aria-label="Enviar al mostrador">
+          <div className="piloto-modal-card">
+            <div className="piloto-modal-card__header">
+              <h2>Enviar al mostrador</h2>
+              <button type="button" className="piloto-modal-close" onClick={handleCloseSend}>
+                Cerrar
+              </button>
+            </div>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void handleSend();
+              }}
+            >
+              <div className="piloto-send-summary">
+                <span>
+                  {count} producto{count === 1 ? "" : "s"}
+                </span>
+                <strong>{formatCurrency(total)}</strong>
+              </div>
+              <label className="piloto-modal-field">
+                <span>Nombre (opcional)</span>
+                <input
+                  value={sendName}
+                  onChange={(event) => setSendName(event.target.value.slice(0, 60))}
+                  type="text"
+                  autoComplete="off"
+                  placeholder="Ej: Juan"
+                />
+              </label>
+              <div className="piloto-modal-card__actions">
+                <button type="button" className="piloto-button piloto-button--danger" onClick={handleCloseSend}>
+                  Cancelar
+                </button>
+                <button type="submit" className="piloto-button piloto-button--primary" disabled={isSending}>
+                  Enviar
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       ) : null}
     </section>

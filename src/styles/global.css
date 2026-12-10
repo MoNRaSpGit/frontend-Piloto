@@ -2594,3 +2594,23 @@ input {
   font-size: 1.15rem;
   color: #64748b;
 }
+
+/* Tablet: resumen antes de Enviar (10/12/2026). */
+.piloto-send-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1.1rem;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.piloto-send-summary strong {
+  font-size: 1.8rem;
+  color: #0f172a;
+}
