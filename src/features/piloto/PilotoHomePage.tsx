@@ -204,7 +204,8 @@ export function PilotoHomePage({ onChangeDevice }: { onChangeDevice: () => void 
   // no me lleva" -- era este mismo efecto pisando el cambio de pestana al
   // toque, porque Clientes tambien es valida en Basico).
   useEffect(() => {
-    if (!isPro && (activeTopTab === "precios" || activeTopTab === "panel" || activeTopTab === "imagenes" || activeTopTab === "tickets" || activeTopTab === "creditos")) {
+    // "panel" ya es valido en Basico (15/12/2026: reemplaza a Frutas en el Mostrador).
+    if (!isPro && (activeTopTab === "precios" || activeTopTab === "frutas" || activeTopTab === "imagenes" || activeTopTab === "tickets" || activeTopTab === "creditos")) {
       setActiveTopTab("productos");
     }
   }, [isPro, activeTopTab]);
@@ -519,16 +520,16 @@ export function PilotoHomePage({ onChangeDevice }: { onChangeDevice: () => void 
             >
               Productos
             </button>
-            {/* Frutas y verduras (08/12/2026, pedido explicito): botones con nombre
-                que cargan al mismo carrito. */}
+            {/* Panel de control (15/12/2026, pedido explicito): reemplaza a
+                "Frutas y verduras" en el Mostrador. Ventas, ganancia y movimientos. */}
             <button
               type="button"
               role="tab"
-              aria-selected={activeTopTab === "frutas"}
-              className={activeTopTab === "frutas" ? "piloto-header-nav-tab is-active" : "piloto-header-nav-tab"}
-              onClick={() => setActiveTopTab("frutas")}
+              aria-selected={activeTopTab === "panel"}
+              className={activeTopTab === "panel" ? "piloto-header-nav-tab is-active" : "piloto-header-nav-tab"}
+              onClick={() => setActiveTopTab("panel")}
             >
-              Frutas y verduras
+              Panel de control
             </button>
             <button
               type="button"
@@ -538,6 +539,10 @@ export function PilotoHomePage({ onChangeDevice }: { onChangeDevice: () => void 
               onClick={() => setActiveTopTab("clientes")}
             >
               Clientes
+            </button>
+            {/* Salir (15/12/2026): vuelve a elegir Mostrador o Tablet. */}
+            <button type="button" className="piloto-header-nav-tab piloto-exit-btn" onClick={onChangeDevice} title="Salir" aria-label="Salir">
+              ✕ Salir
             </button>
           </nav>
         </header>
@@ -557,7 +562,7 @@ export function PilotoHomePage({ onChangeDevice }: { onChangeDevice: () => void 
         <ClientesScreen onClose={() => setActiveTopTab("productos")} />
       ) : activeTopTab === "precios" && isPro ? (
         <PilotoPricesScreen registers={registerSummaries} defaultRegisterId={registerSummaries[0]?.id ?? 1} onAddToRegister={addManualItemToRegister} />
-      ) : activeTopTab === "panel" && isPro ? (
+      ) : activeTopTab === "panel" ? (
         <PilotoDashboardScreen />
       ) : activeTopTab === "imagenes" && isPro ? (
         <PilotoImagesScreen />

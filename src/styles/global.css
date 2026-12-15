@@ -2614,3 +2614,10 @@ input {
   font-size: 1.8rem;
   color: #0f172a;
 }
+
+/* Boton Salir del Mostrador/Tablet (15/12/2026). */
+.piloto-exit-btn {
+  margin-left: 12px;
+  color: #ff6b6b;
+  border-color: rgba(255, 107, 107, 0.5);
+}

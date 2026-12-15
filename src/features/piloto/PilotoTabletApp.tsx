@@ -70,6 +70,10 @@ export function PilotoTabletApp({ onChangeDevice }: { onChangeDevice: () => void
           >
             Porcentajes
           </button>
+          {/* Salir (15/12/2026): vuelve a elegir Mostrador o Tablet. */}
+          <button type="button" className="piloto-header-nav-tab piloto-exit-btn" onClick={onChangeDevice} title="Salir" aria-label="Salir">
+            ✕ Salir
+          </button>
         </nav>
       </header>
 
