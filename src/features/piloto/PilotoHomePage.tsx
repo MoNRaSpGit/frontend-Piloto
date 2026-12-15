@@ -540,6 +540,10 @@ export function PilotoHomePage({ onChangeDevice }: { onChangeDevice: () => void 
             >
               Clientes
             </button>
+            {/* Salir (15/12/2026): cruz roja, vuelve a elegir Mostrador o Tablet. */}
+            <button type="button" className="piloto-header-nav-tab piloto-exit-btn" onClick={onChangeDevice} title="Salir" aria-label="Salir">
+              ✕
+            </button>
           </nav>
         </header>
       )}
