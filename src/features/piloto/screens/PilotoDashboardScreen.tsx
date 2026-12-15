@@ -34,7 +34,9 @@ function formatTime(isoDate: string) {
 // del titulo de la seccion, solo si hay algo escondido.
 const MOVEMENTS_PREVIEW_COUNT = 5;
 
-export function PilotoDashboardScreen() {
+// hideAccountPayments (15/12/2026): el Panel de control del Mostrador no
+// muestra cobros de cuentas (pedido explicito); el del Pro si.
+export function PilotoDashboardScreen({ hideAccountPayments = false }: { hideAccountPayments?: boolean }) {
   const [summary, setSummary] = useState<PilotoSalesSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -131,14 +133,16 @@ export function PilotoDashboardScreen() {
           <strong className="piloto-dashboard-stat__value">{formatCurrency(summary.profitAmount)}</strong>
           <span className="piloto-dashboard-stat__hint">Estimada sobre las ventas</span>
         </div>
-        <div className="piloto-dashboard-stat">
-          <span className="piloto-dashboard-stat__label">Cobros de cuentas</span>
-          <strong className="piloto-dashboard-stat__value">{formatAccountAmount(summary.accountPaymentsAmount ?? 0)}</strong>
-          <span className="piloto-dashboard-stat__hint">Aparte: el fiado ya cuenta en Ventas</span>
-        </div>
+        {hideAccountPayments ? null : (
+          <div className="piloto-dashboard-stat">
+            <span className="piloto-dashboard-stat__label">Cobros de cuentas</span>
+            <strong className="piloto-dashboard-stat__value">{formatAccountAmount(summary.accountPaymentsAmount ?? 0)}</strong>
+            <span className="piloto-dashboard-stat__hint">Aparte: el fiado ya cuenta en Ventas</span>
+          </div>
+        )}
       </div>
 
-      {summary.accountPayments?.length ? (
+      {!hideAccountPayments && summary.accountPayments?.length ? (
         <>
           <div className="piloto-dashboard-section-header">
             <h2 className="piloto-dashboard-section-title">Cobros de hoy</h2>

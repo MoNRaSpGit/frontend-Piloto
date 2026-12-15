@@ -540,10 +540,6 @@ export function PilotoHomePage({ onChangeDevice }: { onChangeDevice: () => void 
             >
               Clientes
             </button>
-            {/* Salir (15/12/2026): vuelve a elegir Mostrador o Tablet. */}
-            <button type="button" className="piloto-header-nav-tab piloto-exit-btn" onClick={onChangeDevice} title="Salir" aria-label="Salir">
-              ✕ Salir
-            </button>
           </nav>
         </header>
       )}
@@ -563,7 +559,7 @@ export function PilotoHomePage({ onChangeDevice }: { onChangeDevice: () => void 
       ) : activeTopTab === "precios" && isPro ? (
         <PilotoPricesScreen registers={registerSummaries} defaultRegisterId={registerSummaries[0]?.id ?? 1} onAddToRegister={addManualItemToRegister} />
       ) : activeTopTab === "panel" ? (
-        <PilotoDashboardScreen />
+        <PilotoDashboardScreen hideAccountPayments={!isPro} />
       ) : activeTopTab === "imagenes" && isPro ? (
         <PilotoImagesScreen />
       ) : activeTopTab === "tickets" && isPro ? (
