@@ -198,11 +198,6 @@ export async function createClient(name: string, phone?: string, address?: strin
   return readJson<PilotoClient>(response);
 }
 
-export async function deleteClient(clientId: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/piloto/clients/${clientId}`, { method: "DELETE" });
-  await readJson<{ ok: true }>(response);
-}
-
 export async function listAccountEntries(clientId?: number): Promise<PilotoAccountEntry[]> {
   const query = clientId ? `?clientId=${clientId}` : "";
   const response = await fetch(`${API_BASE_URL}/piloto/account-entries${query}`, { cache: "no-store" });

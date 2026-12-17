@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
-import { createClient, deleteClient, listAccountEntries, listAccountPayments, listClients, registerAccountPayment } from "../piloto.api";
+import { createClient, listAccountEntries, listAccountPayments, listClients, registerAccountPayment } from "../piloto.api";
 import { accountBalance, createRequestKeeper, formatAccountAmount as formatCurrency, formatAccountDate as formatDate } from "../piloto.account";
 import { AccountPaymentModal } from "../components/AccountPaymentModal";
 import { printSaleTicketByQz } from "../services/piloto.qzPrint";
@@ -28,7 +28,6 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
   const paymentRequest = useRef(createRequestKeeper());
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
 
   function reload() {
@@ -114,19 +113,6 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
     } finally {
       setIsPaying(false);
       reload();
-    }
-  }
-
-  async function handleDeleteClient() {
-    if (selectedClientId === null) return;
-    try {
-      await deleteClient(selectedClientId);
-      toast.success("Cliente borrado.");
-      setIsConfirmingDelete(false);
-      setSelectedClientId(null);
-      reload();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo borrar el cliente.");
     }
   }
 
@@ -232,7 +218,6 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
                       onClick={() => {
                         setSelectedClientId(client.id);
                         setIsPaymentOpen(false);
-                        setIsConfirmingDelete(false);
                       }}
                     >
                       <span className="piloto-clientes-row__name">{client.name}</span>
@@ -334,29 +319,6 @@ export function ClientesScreen({ onClose }: { onClose: () => void }) {
                   onConfirm={(amount) => void handlePayment(amount)}
                 />
               ) : null}
-
-              <div className="piloto-clientes-danger-zone">
-                {isConfirmingDelete ? (
-                  <>
-                    <span className="piloto-clientes-confirm-text">¿Borrar a {selectedClient.name}?</span>
-                    <button type="button" className="piloto-button piloto-button--danger" onClick={handleDeleteClient}>
-                      Si, borrar
-                    </button>
-                    <button type="button" className="piloto-button piloto-button--ghost" onClick={() => setIsConfirmingDelete(false)}>
-                      No
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className="piloto-button piloto-button--ghost"
-                    onClick={() => setIsConfirmingDelete(true)}
-                    disabled={selectedSaldo !== 0}
-                  >
-                    {selectedSaldo !== 0 ? "No se puede borrar: tiene saldo" : "Borrar cliente"}
-                  </button>
-                )}
-              </div>
             </>
           )}
         </section>
