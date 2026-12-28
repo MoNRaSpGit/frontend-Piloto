@@ -270,7 +270,7 @@ export type PilotoFondoState = {
 };
 
 export async function getFondoState(): Promise<PilotoFondoState> {
-  const response = await fetch(`${API_BASE_URL}/piloto/fondo`, { cache: "no-store" });
+  const response = await fetch(`${API_BASE_URL}/piloto/fondo`, { cache: "no-cache" });
   return readJson<PilotoFondoState>(response);
 }
 
