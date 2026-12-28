@@ -29,7 +29,7 @@ import type { CartItem } from "../piloto.types";
 // como una linea mas, "Producto no encontrado" (ver PilotoTabletScreen.tsx)
 // -- no hay nada especial que hacer aca, se edita como cualquier otra
 // linea manual una vez que llego a la caja.
-const POLL_MS = 2500;
+const POLL_MS = 5000; // 28/12/2026: antes 2500 (ahorro de Render); volver a 2500 si hace falta
 const DRAFT = "draft" as const;
 
 function formatCurrency(amount: number) {
